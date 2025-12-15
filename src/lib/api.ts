@@ -54,6 +54,31 @@ export async function updateCategory(id: string, data: Partial<Omit<Category, "i
   });
 }
 
+export interface ExpenseRequest {
+  descripcion: string;
+  monto: number;
+  moneda: string;
+  fecha: string;
+  cuenta_id?: string;
+  categoria_id?: string;
+}
+
+export const createExpense = async (data: ExpenseRequest): Promise<void> => {
+  const token = localStorage.getItem('token');
+  const response = await fetch(`${API_URL}/movimientos/gasto`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify(data)
+  });
+
+  if (!response.ok) {
+    throw new Error('Error al registrar gasto');
+  }
+};
+
 export async function createPurchase(data: PurchaseRequest): Promise<void> {
   return fetchApi("/movimientos/compra-cuotas", {
     method: "POST",

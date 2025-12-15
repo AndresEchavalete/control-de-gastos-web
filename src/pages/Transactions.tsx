@@ -96,7 +96,7 @@ export default function Transactions() {
                   <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">
                     {t.descripcion}
                     <div className="text-xs text-slate-400 font-normal mt-0.5">
-                        {t.etiquetas.join(", ")}
+                        {t.etiquetas?.join(", ")}
                     </div>
                   </td>
                   <td className="px-6 py-4">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Check } from "lucide-react";
-import { getCategories, createPurchase, createTransfer } from "../lib/api";
+import { getCategories, createPurchase, createTransfer, createExpense } from "../lib/api";
 import type { Category } from "../lib/types";
 
 interface Props {
@@ -39,16 +39,35 @@ export default function NewTransactionModal({ onClose, onSuccess }: Props) {
     setLoading(true);
 
     try {
-      if (activeTab === "purchase") {
-        await createPurchase({
-          tarjeta_id: undefined, // Default/Cash for now until accounts module
-          cuenta_id: "DEFAULT_CASH", // Placeholder
-          concepto: description,
-          monto_total: parseFloat(amount),
-          cuotas: installments,
-          moneda: "ARS",
-          fecha_compra: date,
-        });
+      if (activeTab === 'purchase') {
+        const selectedCategory = categories.find(c => c.id === categoryId);
+        if (!selectedCategory) {
+          alert('Selecciona una categoría');
+          setLoading(false);
+          return;
+        }
+        
+        // Si es 1 cuota, lo tratamos como Gasto Simple
+        if (installments === 1) {
+          await createExpense({
+            descripcion: description,
+            monto: parseFloat(amount),
+            moneda: 'ARS',
+            fecha: date,
+            cuenta_id: 'CASH', // Default CASH
+            categoria_id: selectedCategory.id
+          });
+        } else {
+          // Si son más cuotas, es Compra con Tarjeta
+          await createPurchase({
+            tarjeta_id: 'DEFAULT_CARD', // TODO: Implementar selección de tarjeta real
+            concepto: description,
+            monto_total: parseFloat(amount),
+            cuotas: installments,
+            moneda: 'ARS',
+            fecha_compra: date
+          });
+        }
       } else {
         await createTransfer({
           origen_id: originId || "CASH", 
